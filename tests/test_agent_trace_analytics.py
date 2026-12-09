@@ -52,7 +52,10 @@ def test_trace_includes_cost_and_context(tmp_path: Path, monkeypatch):
     assert int(row["llm_rounds"][1]["prompt_tokens"] or 0) > 0
 
 
-def test_summarize_traces_daily(tmp_path: Path):
+def test_summarize_traces_daily(tmp_path: Path, monkeypatch):
+    from datetime import datetime, timezone
+    monkeypatch.setattr('shared.agent.trace_analytics.now_in_tz',
+                        lambda: datetime(2026, 8, 15, tzinfo=timezone.utc))
     path = tmp_path / "t.jsonl"
     rows = [
         {
@@ -88,7 +91,8 @@ def test_summarize_traces_daily(tmp_path: Path):
             "context_chars_peak": 3000,
         },
     ]
-    path.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    expired = {**rows[0], 'ts': '2026-06-01T10:00:00+00:00'}
+    path.write_text("\n".join(json.dumps(r) for r in [*rows, expired]) + "\n", encoding="utf-8")
     loaded = load_trace_rows(path, days=30)
     assert len(loaded) == 2
     s = summarize_traces(loaded, days=30)
@@ -151,3 +155,4 @@ def test_dense_daily_series_fills_gaps_through_today(monkeypatch):
     assert out[0]["runs"] == 2
     assert out[1]["runs"] == 0
     assert out[2]["tokens"] == 0
+

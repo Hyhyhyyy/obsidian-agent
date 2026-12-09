@@ -18,4 +18,6 @@ The Windows installer uses `requirements-core.txt` for text, task, finance and c
 
 Stop with Ctrl+C. Keep only one polling process per Telegram bot token. Back up the vault with the bot stopped, including SQLite files. A startup check is not an end-to-end Telegram or model test: verify `/start`, one note capture, retrieval and a task round trip with your own credentials. Financial writes should still require chat confirmation.
 
+Credential-free local acceptance: `.venv/Scripts/python.exe -m pytest tests/test_local_closed_loop.py -q`. A scripted model fixture drives the production agent loop and planning tools through create, read, complete and read-back. The final board is reopened from disk, and a failed atomic replacement must preserve its previous contents. No Telegram traffic or external model is involved; this checks tool orchestration and persistence, not natural-language model quality or all domains.
+
 `scripts/windows.ps1 test` installs pytest and runs the repository tests. Windows UTF-8 mode is enabled for all Python invocations to support non-ASCII dependency comments and vault paths.

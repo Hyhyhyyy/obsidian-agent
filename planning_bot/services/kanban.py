@@ -3,6 +3,8 @@ import hashlib
 import json
 import re
 import uuid
+import os
+import tempfile
 from datetime import datetime
 from pathlib import Path
 from typing import List, Dict, Optional
@@ -54,9 +56,19 @@ class KanbanBoard:
         return self._kanban_state.get(task_id)
 
     def save(self):
-        'Operation implementation.'
-        with open(self.file_path, 'w', encoding='utf-8') as f:
-            f.write(self.content)
+        """Replace only after a complete, flushed write on the same filesystem."""
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
+                                             dir=self.file_path.parent, delete=False) as file:
+                temporary = Path(file.name)
+                file.write(self.content)
+                file.flush()
+                os.fsync(file.fileno())
+            os.replace(temporary, self.file_path)
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
 
     def _insert_task_block_at_backlog(
         self,
