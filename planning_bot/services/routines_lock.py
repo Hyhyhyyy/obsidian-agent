@@ -1,7 +1,7 @@
 """Exclusive lock for routines markdown (same process + cross-process)."""
 from __future__ import annotations
 
-import fcntl
+from shared.file_lock import exclusive_file_lock
 import threading
 from contextlib import contextmanager
 from pathlib import Path
@@ -22,8 +22,5 @@ def routines_transaction(path: Path):
     lock_path = path.with_name(path.name + ".lock")
     with tlock:
         with open(lock_path, "a+", encoding="utf-8") as lf:
-            fcntl.flock(lf.fileno(), fcntl.LOCK_EX)
-            try:
+            with exclusive_file_lock(lf):
                 yield
-            finally:
-                fcntl.flock(lf.fileno(), fcntl.LOCK_UN)
