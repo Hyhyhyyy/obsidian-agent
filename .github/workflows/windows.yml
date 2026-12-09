@@ -15,8 +15,7 @@ jobs:
       - run: ./.venv/Scripts/python.exe -m pip install pytest pytest-asyncio
       - run: ./.venv/Scripts/python.exe -m pip check
       - run: ./.venv/Scripts/python.exe tests/test_windows_materialize.py
-      - run: ./.venv/Scripts/python.exe -m pytest tests/test_capabilities.py tests/test_onboarding.py tests/test_windows_materialize.py tests/test_kanban_concurrent_writes.py tests/test_fsm_sqlite.py tests/test_file_lock.py -q
+      - run: ./.venv/Scripts/python.exe -m pytest tests/test_capabilities.py tests/test_onboarding.py tests/test_windows_materialize.py tests/test_kanban_concurrent_writes.py tests/test_fsm_sqlite.py tests/test_file_lock.py tests/test_local_closed_loop.py -q
         env:
           AGENT_LOCALE: ru
-
 
