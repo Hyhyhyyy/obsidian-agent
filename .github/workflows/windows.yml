@@ -11,6 +11,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-core.txt -c constraints.txt pytest
-      - run: python tests/test_windows_materialize.py
-      - run: python -m pytest tests/test_capabilities.py tests/test_onboarding.py tests/test_windows_materialize.py -q
+      - run: ./scripts/windows.ps1 install
+      - run: ./.venv/Scripts/python.exe -m pip install pytest pytest-asyncio
+      - run: ./.venv/Scripts/python.exe -m pip check
+      - run: ./.venv/Scripts/python.exe tests/test_windows_materialize.py
+      - run: ./.venv/Scripts/python.exe -m pytest tests/test_capabilities.py tests/test_onboarding.py tests/test_windows_materialize.py tests/test_kanban_concurrent_writes.py tests/test_fsm_sqlite.py tests/test_file_lock.py -q
+        env:
+          AGENT_LOCALE: ru
+
+

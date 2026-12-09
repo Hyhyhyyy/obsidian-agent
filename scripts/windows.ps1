@@ -39,7 +39,7 @@ switch ($Action) {
     'check' { Invoke-Python scripts/onboarding_smoke.py }
     'run' { Invoke-Python -m unified_bot.main }
     'test' {
-        Invoke-Python -m pip install pytest
+        Invoke-Python -m pip install pytest pytest-asyncio
         Invoke-Python -m pytest -q
     }
 }
